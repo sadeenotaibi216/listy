@@ -1,6 +1,6 @@
 import { useState } from "react";
 import * as yup from "yup";
-
+import { useNavigate } from "react-router";
 const taskSchema = yup.object({
   title: yup
     .string()
@@ -20,6 +20,7 @@ const taskSchema = yup.object({
 });
 
 function CreateTask({ onAddTask }) {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     title: "",
     category: "",
@@ -63,11 +64,11 @@ function CreateTask({ onAddTask }) {
         priority: "",
         description: "",
       });
+      navigate("/");
     } catch (error) {
       const newErrors = {};
 
       error.inner.forEach((currentError) => {
-        // Keep only the first error for each field.
         if (!newErrors[currentError.path]) {
           newErrors[currentError.path] = currentError.message;
         }
@@ -78,21 +79,27 @@ function CreateTask({ onAddTask }) {
   }
 
   return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-white px-4 py-10 dark:bg-gray-950">
+    <main className="flex min-h-[75vh] items-center justify-center bg-slate-50 px-4 py-12 dark:bg-slate-950">
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="w-full max-w-md space-y-5 rounded-xl border border-gray-300 bg-white p-8 dark:border-gray-700 dark:bg-gray-900"
+        className="w-full max-w-lg space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-700 dark:bg-slate-900 sm:p-8"
       >
-        <h1 className="text-3xl font-bold text-black dark:text-white">
-          Create Task
-        </h1>
+        <div>
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+            Create Task
+          </h1>
+
+          <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+            Add the task details below.
+          </p>
+        </div>
 
         {/* Task title */}
         <div>
           <label
             htmlFor="title"
-            className="mb-2 block font-semibold text-black dark:text-white"
+            className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
             Task Title
           </label>
@@ -104,11 +111,13 @@ function CreateTask({ onAddTask }) {
             value={form.title}
             onChange={handleChange}
             placeholder="Enter task title"
-            className="w-full rounded-lg border border-gray-400 bg-white px-4 py-3 text-black outline-none focus:border-sky-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-950"
           />
 
           {errors.title && (
-            <p className="mt-1 text-sm text-red-500">{errors.title}</p>
+            <p className="mt-1.5 text-sm font-medium text-red-500">
+              {errors.title}
+            </p>
           )}
         </div>
 
@@ -116,9 +125,9 @@ function CreateTask({ onAddTask }) {
         <div>
           <label
             htmlFor="category"
-            className="mb-2 block font-semibold text-black dark:text-white"
+            className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
-            Select Category
+            Category
           </label>
 
           <select
@@ -126,10 +135,9 @@ function CreateTask({ onAddTask }) {
             name="category"
             value={form.category}
             onChange={handleChange}
-            className="w-full rounded-lg border border-gray-400 bg-white px-4 py-3 text-black outline-none focus:border-sky-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-blue-400 dark:focus:ring-blue-950"
           >
             <option value="">Choose a category</option>
-
             <option value="work">Work</option>
             <option value="study">Study</option>
             <option value="personal">Personal</option>
@@ -137,7 +145,9 @@ function CreateTask({ onAddTask }) {
           </select>
 
           {errors.category && (
-            <p className="mt-1 text-sm text-red-500">{errors.category}</p>
+            <p className="mt-1.5 text-sm font-medium text-red-500">
+              {errors.category}
+            </p>
           )}
         </div>
 
@@ -145,7 +155,7 @@ function CreateTask({ onAddTask }) {
         <div>
           <label
             htmlFor="dueDate"
-            className="mb-2 block font-semibold text-black dark:text-white"
+            className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
             Due Date
           </label>
@@ -156,57 +166,64 @@ function CreateTask({ onAddTask }) {
             type="date"
             value={form.dueDate}
             onChange={handleChange}
-            className="w-full rounded-lg border border-gray-400 bg-white px-4 py-3 text-black outline-none focus:border-sky-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:focus:border-blue-400 dark:focus:ring-blue-950"
           />
 
           {errors.dueDate && (
-            <p className="mt-1 text-sm text-red-500">{errors.dueDate}</p>
+            <p className="mt-1.5 text-sm font-medium text-red-500">
+              {errors.dueDate}
+            </p>
           )}
         </div>
 
         {/* Priority */}
         <fieldset>
-          <legend className="mb-2 font-semibold text-black dark:text-white">
+          <legend className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-200">
             Priority
           </legend>
 
-          <div className="flex gap-6 text-black dark:text-white">
-            <label className="flex items-center gap-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-700 transition hover:border-blue-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-500">
               <input
                 type="radio"
                 name="priority"
                 value="low"
                 checked={form.priority === "low"}
                 onChange={handleChange}
+                className="accent-blue-600"
               />
               Low
             </label>
 
-            <label className="flex items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-700 transition hover:border-blue-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-500">
               <input
                 type="radio"
                 name="priority"
                 value="medium"
                 checked={form.priority === "medium"}
                 onChange={handleChange}
+                className="accent-blue-600"
               />
               Medium
             </label>
 
-            <label className="flex items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-700 transition hover:border-blue-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-500">
               <input
                 type="radio"
                 name="priority"
                 value="high"
                 checked={form.priority === "high"}
                 onChange={handleChange}
+                className="accent-blue-600"
               />
               High
             </label>
           </div>
 
           {errors.priority && (
-            <p className="mt-1 text-sm text-red-500">{errors.priority}</p>
+            <p className="mt-1.5 text-sm font-medium text-red-500">
+              {errors.priority}
+            </p>
           )}
         </fieldset>
 
@@ -214,7 +231,7 @@ function CreateTask({ onAddTask }) {
         <div>
           <label
             htmlFor="description"
-            className="mb-2 block font-semibold text-black dark:text-white"
+            className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-200"
           >
             Description
           </label>
@@ -226,17 +243,19 @@ function CreateTask({ onAddTask }) {
             onChange={handleChange}
             rows="4"
             placeholder="Enter task description"
-            className="w-full resize-none rounded-lg border border-gray-400 bg-white px-4 py-3 text-black outline-none focus:border-sky-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
+            className="w-full resize-none rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-950"
           />
 
-          <div className="flex justify-between">
+          <div className="flex items-start justify-between gap-4">
             {errors.description ? (
-              <p className="mt-1 text-sm text-red-500">{errors.description}</p>
+              <p className="mt-1.5 text-sm font-medium text-red-500">
+                {errors.description}
+              </p>
             ) : (
               <span />
             )}
 
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1.5 shrink-0 text-sm text-slate-400">
               {form.description.length}/200
             </p>
           </div>
@@ -244,7 +263,7 @@ function CreateTask({ onAddTask }) {
 
         <button
           type="submit"
-          className="w-full rounded-lg bg-sky-500 px-4 py-3 font-semibold text-white transition-colors hover:bg-sky-600"
+          className="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-200 dark:bg-blue-500 dark:hover:bg-blue-600 dark:focus:ring-blue-950"
         >
           Add Task
         </button>
