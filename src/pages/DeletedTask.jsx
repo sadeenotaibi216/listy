@@ -1,6 +1,10 @@
 import { NavLink } from "react-router";
 
-function DeletedTask({ deletedTasks = [] }) {
+function DeletedTask({
+  deletedTasks = [],
+  onRestoreTask,
+  onPermanentlyDeleteTask,
+}) {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-900 dark:bg-slate-950 dark:text-white sm:px-8">
       <div className="mx-auto max-w-5xl">
@@ -37,52 +41,82 @@ function DeletedTask({ deletedTasks = [] }) {
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
-            {deletedTasks.map((task) => (
-              <div
-                key={task.id}
-                className="rounded-2xl border border-red-300 bg-red-50 p-6 opacity-80 shadow-sm dark:border-red-900 dark:bg-red-950/40"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <h2 className="text-2xl font-bold text-slate-500 line-through dark:text-slate-400">
-                    {task.title}
-                  </h2>
+            {deletedTasks.map(function (task) {
+              return (
+                <div
+                  key={task.id}
+                  className="rounded-2xl border border-red-300 bg-red-50 p-6 shadow-sm dark:border-red-900 dark:bg-red-950/40"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <h2 className="text-2xl font-bold text-slate-500 line-through dark:text-slate-400">
+                      {task.title}
+                    </h2>
 
-                  <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white">
-                    Deleted
-                  </span>
+                    <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white">
+                      Deleted
+                    </span>
+                  </div>
+
+                  <div className="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-400">
+                    <p>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
+                        Category:
+                      </span>{" "}
+                      <span className="capitalize">{task.category}</span>
+                    </p>
+
+                    <p>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
+                        Due date:
+                      </span>{" "}
+                      {task.dueDate}
+                    </p>
+
+                    <p>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
+                        Priority:
+                      </span>{" "}
+                      <span className="capitalize">{task.priority}</span>
+                    </p>
+
+                    <p>
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">
+                        Description:
+                      </span>{" "}
+                      {task.description || "No description"}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap gap-3 border-t border-red-200 pt-5 dark:border-red-900">
+                    <button
+                      type="button"
+                      onClick={function () {
+                        onRestoreTask(task.id);
+                      }}
+                      className="rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-700"
+                    >
+                      Restore
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={function () {
+                        const userConfirmed = window.confirm(
+                          "Permanently delete this task?",
+                        );
+
+                        if (userConfirmed) {
+                          onPermanentlyDeleteTask(task.id);
+                        }
+                      }}
+                      className="rounded-xl bg-red-600 px-4 py-2 font-semibold text-white transition hover:bg-red-700"
+                    >
+                      Permanently Delete
+                    </button>
+                  </div>
                 </div>
-
-                <div className="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-400">
-                  <p>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
-                      Category:
-                    </span>{" "}
-                    <span className="capitalize">{task.category}</span>
-                  </p>
-
-                  <p>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
-                      Due date:
-                    </span>{" "}
-                    {task.dueDate}
-                  </p>
-
-                  <p>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
-                      Priority:
-                    </span>{" "}
-                    <span className="capitalize">{task.priority}</span>
-                  </p>
-
-                  <p>
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
-                      Description:
-                    </span>{" "}
-                    {task.description || "No description"}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

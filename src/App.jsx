@@ -118,6 +118,96 @@ function App() {
     );
   }
 
+  function restoreDeletedTask(taskId) {
+    let taskToRestore;
+
+    for (let task of deletedTasks) {
+      if (task.id === taskId) {
+        taskToRestore = task;
+      }
+    }
+
+    if (!taskToRestore) {
+      return;
+    }
+
+    setTasks([...tasks, taskToRestore]);
+
+    const newDeletedTasks = [];
+
+    for (let task of deletedTasks) {
+      if (task.id !== taskId) {
+        newDeletedTasks.push(task);
+      }
+    }
+
+    setDeletedTasks(newDeletedTasks);
+  }
+
+  function permanentlyDeleteTask(taskId) {
+    const newDeletedTasks = [];
+
+    for (let task of deletedTasks) {
+      if (task.id !== taskId) {
+        newDeletedTasks.push(task);
+      }
+    }
+
+    setDeletedTasks(newDeletedTasks);
+  }
+
+  function restoreCompletedTask(taskId) {
+    let taskToRestore;
+
+    for (let task of completedTasks) {
+      if (task.id === taskId) {
+        taskToRestore = task;
+      }
+    }
+
+    if (!taskToRestore) {
+      return;
+    }
+
+    setTasks([...tasks, taskToRestore]);
+
+    const newCompletedTasks = [];
+
+    for (let task of completedTasks) {
+      if (task.id !== taskId) {
+        newCompletedTasks.push(task);
+      }
+    }
+
+    setCompletedTasks(newCompletedTasks);
+  }
+
+  function deleteCompletedTask(taskId) {
+    let taskToDelete;
+
+    for (let task of completedTasks) {
+      if (task.id === taskId) {
+        taskToDelete = task;
+      }
+    }
+
+    if (!taskToDelete) {
+      return;
+    }
+
+    setDeletedTasks([...deletedTasks, taskToDelete]);
+
+    const newCompletedTasks = [];
+
+    for (let task of completedTasks) {
+      if (task.id !== taskId) {
+        newCompletedTasks.push(task);
+      }
+    }
+
+    setCompletedTasks(newCompletedTasks);
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       <Header theme={theme} onToggleTheme={onToggleTheme} />
@@ -154,14 +244,25 @@ function App() {
 
         <Route
           path="/complete-task"
-          element={<CompletedTask completedTasks={completedTasks} />}
+          element={
+            <CompletedTask
+              completedTasks={completedTasks}
+              onRestoreTask={restoreCompletedTask}
+              onDeleteTask={deleteCompletedTask}
+            />
+          }
         />
 
         <Route
           path="/delete-task"
-          element={<DeletedTask deletedTasks={deletedTasks} />}
+          element={
+            <DeletedTask
+              deletedTasks={deletedTasks}
+              onRestoreTask={restoreDeletedTask}
+              onPermanentlyDeleteTask={permanentlyDeleteTask}
+            />
+          }
         />
-
         <Route
           path="/edit-task/:taskId"
           element={<EditTask tasks={tasks} onEditTask={editTask} />}
