@@ -103,6 +103,26 @@ function App() {
     }
   }
 
+  // function editTask(taskId, updatedTask) {
+  //   const newTasks = [];
+
+  //   for (let i = 0; i < tasks.length; i++) {
+  //     const currentTask = tasks[i];
+
+  //     if (currentTask.id === taskId) {
+  //       const editedTask = {
+  //         ...currentTask,
+  //         ...updatedTask,
+  //       };
+
+  //       newTasks.push(editedTask);
+  //     } else {
+  //       newTasks.push(currentTask);
+  //     }
+  //   }
+
+  //   setTasks(newTasks);
+  // }
   function editTask(taskId, updatedTask) {
     setTasks((previousTasks) =>
       previousTasks.map((task) => {

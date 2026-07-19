@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import Button from "../Button";
 
@@ -10,6 +10,11 @@ function ViewTask({
   onCompleteTask,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
+
+  const [sortByPriority, setSortByPriority] = useState(
+    localStorage.getItem("sortByPriority") || false,
+  );
+
   const navigate = useNavigate();
 
   const priorityOrder = {
@@ -18,38 +23,48 @@ function ViewTask({
     low: 3,
   };
 
-  // Check whether the task date is before today's date
+  useEffect(() => {
+    localStorage.setItem("sortByPriority", sortByPriority.toString());
+  }, [sortByPriority]);
+
   function isTaskOverdue(dueDate) {
     const today = new Date();
 
-    // Remove the current time
     today.setHours(0, 0, 0, 0);
 
     const taskDate = new Date(dueDate);
 
-    // Remove the task date time
     taskDate.setHours(0, 0, 0, 0);
 
-    if (taskDate < today) {
-      return true;
-    }
-
-    return false;
+    return taskDate < today;
   }
 
-  // Sort all tasks: high → medium → low
-  const sortedTasks = [...tasks].sort((firstTask, secondTask) => {
-    const firstTaskNumber = priorityOrder[firstTask.priority];
+  function handleSearchChange(event) {
+    setSearchTerm(event.target.value);
+  }
 
+  function handlePrioritySort() {
+    setSortByPriority(function (previousValue) {
+      return !previousValue;
+    });
+  }
+
+  function comparePriority(firstTask, secondTask) {
+    const firstTaskNumber = priorityOrder[firstTask.priority];
     const secondTaskNumber = priorityOrder[secondTask.priority];
 
     return firstTaskNumber - secondTaskNumber;
-  });
+  }
 
-  // Search through the sorted tasks
-  const filteredTasks = sortedTasks.filter((task) => {
+  const filteredTasks = tasks.filter(function (task) {
     return task.title.toLowerCase().includes(searchTerm.toLowerCase());
   });
+
+  let displayedTasks = filteredTasks;
+
+  if (sortByPriority) {
+    displayedTasks = [...displayedTasks].sort(comparePriority);
+  }
 
   function getPriorityStyle(priority) {
     if (priority === "high") {
@@ -78,7 +93,6 @@ function ViewTask({
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-8">
       <div className="mx-auto max-w-5xl">
-        {/* Page heading */}
         <div className="mb-8 text-center">
           <div className="flex items-center justify-center gap-3">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -94,27 +108,41 @@ function ViewTask({
             View and manage your active tasks
           </p>
 
-          {/* Search */}
-          <input
-            type="text"
-            placeholder="🔍 Search tasks"
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            className="mt-6 w-full max-w-md rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:ring-blue-950"
-          />
+          <div className="mx-auto mt-6 flex w-full max-w-xl flex-col gap-3 sm:flex-row">
+            <input
+              type="text"
+              placeholder="🔍 Search tasks"
+              value={searchTerm}
+              onChange={handleSearchChange}
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:focus:ring-blue-950"
+            />
+
+            <button
+              type="button"
+              onClick={handlePrioritySort}
+              className={`shrink-0 rounded-xl border px-5 py-3 font-semibold transition ${
+                sortByPriority
+                  ? "border-blue-600 bg-blue-600 text-white hover:bg-blue-700"
+                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+              }`}
+            >
+              {sortByPriority ? "✓ Priority Sorted" : "Sort by Priority"}
+            </button>
+          </div>
 
           {searchTerm && (
             <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-              Showing {filteredTasks.length} of {tasks.length} tasks
+              Showing {displayedTasks.length} of {tasks.length} tasks
             </p>
           )}
         </div>
 
-        {/* Completed and deleted navigation buttons */}
         <div className="mb-10 grid gap-4 sm:grid-cols-2">
           <button
             type="button"
-            onClick={() => navigate("/complete-task")}
+            onClick={function () {
+              navigate("/complete-task");
+            }}
             className="flex items-center justify-between rounded-2xl border border-green-300 bg-green-50 px-6 py-5 text-left transition hover:-translate-y-1 hover:border-green-400 hover:bg-green-100 hover:shadow-md dark:border-green-900 dark:bg-green-950 dark:hover:bg-green-900"
           >
             <div>
@@ -134,7 +162,9 @@ function ViewTask({
 
           <button
             type="button"
-            onClick={() => navigate("/delete-task")}
+            onClick={function () {
+              navigate("/delete-task");
+            }}
             className="flex items-center justify-between rounded-2xl border border-red-300 bg-red-50 px-6 py-5 text-left transition hover:-translate-y-1 hover:border-red-400 hover:bg-red-100 hover:shadow-md dark:border-red-900 dark:bg-red-950 dark:hover:bg-red-900"
           >
             <div>
@@ -153,7 +183,6 @@ function ViewTask({
           </button>
         </div>
 
-        {/* No active tasks */}
         {tasks.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div className="mb-4 text-5xl">📋</div>
@@ -166,14 +195,15 @@ function ViewTask({
 
             <button
               type="button"
-              onClick={() => navigate("/create-task")}
+              onClick={function () {
+                navigate("/create-task");
+              }}
               className="mt-6 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
             >
               Create Task
             </button>
           </div>
-        ) : filteredTasks.length === 0 ? (
-          /* No search results */
+        ) : displayedTasks.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
             <div className="mb-4 text-5xl">🔍</div>
 
@@ -184,9 +214,8 @@ function ViewTask({
             </p>
           </div>
         ) : (
-          /* Task cards */
           <div className="grid gap-6 md:grid-cols-2">
-            {filteredTasks.map((task) => {
+            {displayedTasks.map(function (task) {
               const overdue = isTaskOverdue(task.dueDate);
 
               return (
@@ -202,7 +231,6 @@ function ViewTask({
                     </h2>
 
                     <div className="flex flex-wrap justify-end gap-2">
-                      {/* Show only when the due date passed */}
                       {overdue && (
                         <span className="shrink-0 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white">
                           Overdue
@@ -258,21 +286,27 @@ function ViewTask({
 
                   <div className="mt-6 flex flex-wrap gap-3 border-t border-slate-200 pt-5 dark:border-slate-700">
                     <Button
-                      onClick={() => onCompleteTask(task.id)}
+                      onClick={function () {
+                        onCompleteTask(task.id);
+                      }}
                       className="border-green-300 bg-green-50 text-green-700 hover:border-green-400 hover:bg-green-100 dark:border-green-800 dark:bg-green-950 dark:text-green-300 dark:hover:bg-green-900"
                     >
                       ✓ Complete
                     </Button>
 
                     <Button
-                      onClick={() => navigate(`/edit-task/${task.id}`)}
+                      onClick={function () {
+                        navigate(`/edit-task/${task.id}`);
+                      }}
                       className="border-blue-300 bg-blue-50 text-blue-700 hover:border-blue-400 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-300 dark:hover:bg-blue-900"
                     >
                       ✏️ Edit
                     </Button>
 
                     <Button
-                      onClick={() => onRemoveTask(task.id)}
+                      onClick={function () {
+                        onRemoveTask(task.id);
+                      }}
                       className="border-red-300 bg-red-50 text-red-700 hover:border-red-400 hover:bg-red-100 dark:border-red-800 dark:bg-red-950 dark:text-red-300 dark:hover:bg-red-900"
                     >
                       🗑️ Delete
