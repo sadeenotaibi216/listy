@@ -3,21 +3,24 @@ import { Route, Routes } from "react-router";
 
 import Header from "./Header.jsx";
 import Middle from "./Middle.jsx";
+
 import CreateTask from "./pages/CreateTask.jsx";
 import ViewTask from "./pages/ViewTask.jsx";
 import DeletedTask from "./pages/DeletedTask.jsx";
 import CompletedTask from "./pages/CompletedTask.jsx";
+import EditTask from "./pages/EditTask.jsx";
 
 function App() {
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+  const [tasks, setTasks] = useState(() => {
+    const savedTasks = localStorage.getItem("tasks");
 
-  const [tasks, setTasks] = useState(
-    JSON.parse(localStorage.getItem("tasks")) || [],
-  );
+    return savedTasks ? JSON.parse(savedTasks) : [];
+  });
+
+  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
 
   const [completedTasks, setCompletedTasks] = useState([]);
   const [deletedTasks, setDeletedTasks] = useState([]);
-  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     localStorage.setItem("theme", theme);
@@ -30,7 +33,9 @@ function App() {
   }, [tasks]);
 
   function onToggleTheme() {
-    setTheme((previousTheme) => (previousTheme === "dark" ? "light" : "dark"));
+    setTheme((previousTheme) => {
+      return previousTheme === "dark" ? "light" : "dark";
+    });
   }
 
   function addTask(newTask) {
@@ -43,16 +48,24 @@ function App() {
   }
 
   function removeTask(taskId) {
+    const userConfirmed = window.confirm(
+      "Are you sure you want to delete this task?",
+    );
+
+    if (!userConfirmed) {
+      return;
+    }
+
     const remainingTasks = [];
     let taskToDelete = null;
 
     for (let i = 0; i < tasks.length; i++) {
       const currentTask = tasks[i];
 
-      if (currentTask.id !== taskId) {
-        remainingTasks.push(currentTask);
-      } else {
+      if (currentTask.id === taskId) {
         taskToDelete = currentTask;
+      } else {
+        remainingTasks.push(currentTask);
       }
     }
 
@@ -73,10 +86,10 @@ function App() {
     for (let i = 0; i < tasks.length; i++) {
       const currentTask = tasks[i];
 
-      if (currentTask.id !== taskId) {
-        remainingTasks.push(currentTask);
-      } else {
+      if (currentTask.id === taskId) {
         taskToComplete = currentTask;
+      } else {
+        remainingTasks.push(currentTask);
       }
     }
 
@@ -90,17 +103,36 @@ function App() {
     }
   }
 
+  function editTask(taskId, updatedTask) {
+    setTasks((previousTasks) =>
+      previousTasks.map((task) => {
+        if (task.id === taskId) {
+          return {
+            ...task,
+            ...updatedTask,
+          };
+        }
+
+        return task;
+      }),
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
-      <Header
-        theme={theme}
-        onToggleTheme={onToggleTheme}
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-      />
+      <Header theme={theme} onToggleTheme={onToggleTheme} />
 
       <Routes>
-        <Route path="/" element={<Middle />} />
+        <Route
+          path="/"
+          element={
+            <Middle
+              tasksCount={tasks.length}
+              completedCount={completedTasks.length}
+              deletedCount={deletedTasks.length}
+            />
+          }
+        />
 
         <Route
           path="/create-task"
@@ -112,8 +144,10 @@ function App() {
           element={
             <ViewTask
               tasks={tasks}
-              onCompleteTask={completeTask}
+              completedCount={completedTasks.length}
+              deletedCount={deletedTasks.length}
               onRemoveTask={removeTask}
+              onCompleteTask={completeTask}
             />
           }
         />
@@ -126,6 +160,11 @@ function App() {
         <Route
           path="/delete-task"
           element={<DeletedTask deletedTasks={deletedTasks} />}
+        />
+
+        <Route
+          path="/edit-task/:taskId"
+          element={<EditTask tasks={tasks} onEditTask={editTask} />}
         />
       </Routes>
     </div>

@@ -1,11 +1,17 @@
-function DeletedTask({ deletedTasks }) {
+import { NavLink } from "react-router";
+
+function DeletedTask({ deletedTasks = [] }) {
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-8">
+    <main className="min-h-screen bg-slate-50 px-4 py-12 text-slate-900 dark:bg-slate-950 dark:text-white sm:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="mb-10 text-center">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Recently Deleted
-          </h1>
+          <div className="flex items-center justify-center gap-3">
+            <h1 className="text-3xl font-bold sm:text-4xl">Recently Deleted</h1>
+
+            <span className="rounded-full bg-red-100 px-3 py-1 text-sm font-bold text-red-700 dark:bg-red-950 dark:text-red-300">
+              {deletedTasks.length}
+            </span>
+          </div>
 
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
             Tasks that you recently removed
@@ -13,57 +19,66 @@ function DeletedTask({ deletedTasks }) {
         </div>
 
         {deletedTasks.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
-            <div className="mb-3 text-4xl">🗑️</div>
+          <div className="rounded-2xl border border-dashed border-red-300 bg-red-50 px-6 py-14 text-center shadow-sm dark:border-red-900 dark:bg-red-950/30">
+            <div className="mb-4 text-5xl">🗑️</div>
 
-            <p className="font-medium text-slate-600 dark:text-slate-300">
-              No deleted tasks yet.
+            <h2 className="text-xl font-bold">No deleted tasks yet</h2>
+
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              Tasks you delete will appear here.
             </p>
+
+            <NavLink
+              to="/view-tasks"
+              className="mt-6 inline-block rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+            >
+              View Active Tasks
+            </NavLink>
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2">
-            {deletedTasks.map((deletedTask) => (
+            {deletedTasks.map((task) => (
               <div
-                key={deletedTask.id}
-                className="rounded-2xl border border-rose-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-md dark:border-rose-900 dark:bg-slate-900"
+                key={task.id}
+                className="rounded-2xl border border-red-300 bg-red-50 p-6 opacity-80 shadow-sm dark:border-red-900 dark:bg-red-950/40"
               >
-                <div className="mb-5 flex items-start justify-between gap-4">
+                <div className="flex items-start justify-between gap-4">
                   <h2 className="text-2xl font-bold text-slate-500 line-through dark:text-slate-400">
-                    {deletedTask.title}
+                    {task.title}
                   </h2>
 
-                  <span className="shrink-0 rounded-full bg-rose-100 px-3 py-1 text-xs font-bold text-rose-700 dark:bg-rose-950 dark:text-rose-300">
+                  <span className="rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white">
                     Deleted
                   </span>
                 </div>
 
-                <div className="space-y-3 text-sm text-slate-500 dark:text-slate-400">
+                <div className="mt-5 space-y-3 text-sm text-slate-600 dark:text-slate-400">
                   <p>
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
                       Category:
                     </span>{" "}
-                    {deletedTask.category}
+                    <span className="capitalize">{task.category}</span>
                   </p>
 
                   <p>
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
                       Due date:
                     </span>{" "}
-                    {deletedTask.dueDate}
+                    {task.dueDate}
                   </p>
 
                   <p>
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
                       Priority:
                     </span>{" "}
-                    {deletedTask.priority}
+                    <span className="capitalize">{task.priority}</span>
                   </p>
 
                   <p>
-                    <span className="font-semibold text-slate-700 dark:text-slate-300">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
                       Description:
                     </span>{" "}
-                    {deletedTask.description || "No description"}
+                    {task.description || "No description"}
                   </p>
                 </div>
               </div>

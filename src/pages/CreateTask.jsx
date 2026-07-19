@@ -1,6 +1,6 @@
 import { useState } from "react";
 import * as yup from "yup";
-import { useNavigate } from "react-router";
+// import { useNavigate } from "react-router";
 const taskSchema = yup.object({
   title: yup
     .string()
@@ -20,7 +20,7 @@ const taskSchema = yup.object({
 });
 
 function CreateTask({ onAddTask }) {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [form, setForm] = useState({
     title: "",
     category: "",
@@ -64,7 +64,7 @@ function CreateTask({ onAddTask }) {
         priority: "",
         description: "",
       });
-      navigate("/");
+      // navigate("/");
     } catch (error) {
       const newErrors = {};
 
