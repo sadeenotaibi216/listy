@@ -17,6 +17,14 @@ function App() {
     return savedTasks ? JSON.parse(savedTasks) : [];
   });
 
+  const [sortByPriority, setSortByPriority] = useState(
+    localStorage.getItem("sortByPriority") || false,
+  );
+
+  useEffect(() => {
+    localStorage.setItem("sortByPriority", sortByPriority.toString());
+  }, [sortByPriority]);
+
   const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
 
   const [completedTasks, setCompletedTasks] = useState([]);
@@ -46,7 +54,11 @@ function App() {
 
     setTasks((previousTasks) => [...previousTasks, taskWithId]);
   }
-
+  function togglePrioritySort() {
+    setSortByPriority((previousValue) => {
+      return !previousValue;
+    });
+  }
   function removeTask(taskId) {
     const userConfirmed = window.confirm(
       "Are you sure you want to delete this task?",
@@ -258,6 +270,8 @@ function App() {
               deletedCount={deletedTasks.length}
               onRemoveTask={removeTask}
               onCompleteTask={completeTask}
+              sortByPriority={sortByPriority}
+              setSortByPriority={setSortByPriority}
             />
           }
         />

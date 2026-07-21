@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 import Button from "../Button";
 
@@ -8,12 +8,10 @@ function ViewTask({
   deletedCount = 0,
   onRemoveTask,
   onCompleteTask,
+  sortByPriority,
+  setSortByPriority,
 }) {
   const [searchTerm, setSearchTerm] = useState("");
-
-  const [sortByPriority, setSortByPriority] = useState(
-    localStorage.getItem("sortByPriority") || false,
-  );
 
   const navigate = useNavigate();
 
@@ -23,17 +21,11 @@ function ViewTask({
     low: 3,
   };
 
-  useEffect(() => {
-    localStorage.setItem("sortByPriority", sortByPriority.toString());
-  }, [sortByPriority]);
-
   function isTaskOverdue(dueDate) {
     const today = new Date();
-
     today.setHours(0, 0, 0, 0);
 
     const taskDate = new Date(dueDate);
-
     taskDate.setHours(0, 0, 0, 0);
 
     return taskDate < today;
